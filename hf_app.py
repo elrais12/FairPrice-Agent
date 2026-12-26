@@ -1,25 +1,16 @@
-import spaces  # type: ignore
+import spaces  # لازم يكون السطر رقم 1 قبل gradio
 import gradio as gr
-from fastapi import FastAPI
 from app.main import app as fastapi_app
 
-
-# دالة وهمية عشان فحص ZeroGPU في Hugging Face Spaces يعدي
 @spaces.GPU
-def gpu_heartbeat():
-    return "ok"
+def ping():
+    return "FairPrice-Agent is running!"
 
-
-# واجهة Gradio بسيطة ومربوطة بالدالة الوهمية في event مخفي
 with gr.Blocks() as demo:
-    # زرار وخرج مخفيين عشان Hugging Face يلاقي @spaces.GPU مربوطة بـ Gradio
-    _hidden_btn = gr.Button(visible=False)
-    _hidden_out = gr.Textbox(visible=False)
-    _hidden_btn.click(fn=gpu_heartbeat, outputs=_hidden_out)
+    gr.Markdown("## FairPrice-Agent")
+    btn = gr.Button("Check Status")
+    out = gr.Textbox(label="Status")
+    btn.click(fn=ping, outputs=out)
 
-
-# ربط تطبيق FastAPI بتطبيق Gradio من غير uvicorn.run يدوي
-app = gr.mount_gradio_app(fastapi_app, demo, path="/gradio")
-
-# ده الكائن اللي Hugging Face بيدوّر عليه لتشغيل Gradio
 demo.queue()
+app = gr.mount_gradio_app(fastapi_app, demo, path="/gradio")
