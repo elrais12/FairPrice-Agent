@@ -1,3 +1,14 @@
+---
+title: FairPrice-Agent
+emoji: 🧾
+colorFrom: blue
+colorTo: green
+sdk: gradio
+app_file: app.py
+pinned: false
+---
+
+
 # FairPrice-Agent
 
 Multi-agent AI system that analyzes product, box, price-tag, and invoice images, benchmarks prices against live market data, and provides transparent buying advice with store-by-store breakdowns.
