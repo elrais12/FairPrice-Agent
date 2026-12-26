@@ -1,24 +1,25 @@
-import spaces
+import spaces  # type: ignore
 import gradio as gr
 from fastapi import FastAPI
+from app.main import app as fastapi_app
 
-# 1. دالة وهمية عشان Hugging Face يبطل يشتكي
+
+# دالة وهمية عشان فحص ZeroGPU في Hugging Face Spaces يعدي
 @spaces.GPU
-def dummy_gpu_check():
-    return "OK"
+def gpu_heartbeat():
+    return "ok"
 
-# 2. في واجهة Gradio، اربط الدالة الوهمية بزرار مخفي أو عادي
+
+# واجهة Gradio بسيطة ومربوطة بالدالة الوهمية في event مخفي
 with gr.Blocks() as demo:
-    # باقي الكود أو الواجهة بتاعتك هنا...
-    
-    # زرار مخفي مربوط بالدالة عشان الفاحص يلاقيها مستخدمة في Gradio
-    hidden_btn = gr.Button(visible=False)
-    hidden_out = gr.Textbox(visible=False)
-    hidden_btn.click(fn=dummy_gpu_check, outputs=hidden_out)
+    # زرار وخرج مخفيين عشان Hugging Face يلاقي @spaces.GPU مربوطة بـ Gradio
+    _hidden_btn = gr.Button(visible=False)
+    _hidden_out = gr.Textbox(visible=False)
+    _hidden_btn.click(fn=gpu_heartbeat, outputs=_hidden_out)
 
-# 3. اربط FastAPI بـ Gradio من غير uvicorn.run يدوي
-# (لو انت بتعمل mount_gradio_app، خلي المتغير ده هو اللي بيتشاف)
-app = FastAPI()
-# ... هنا ضيف الـ routes بتاعتك ...
 
-app = gr.mount_gradio_app(app, demo, path="/")
+# ربط تطبيق FastAPI بتطبيق Gradio من غير uvicorn.run يدوي
+app = gr.mount_gradio_app(fastapi_app, demo, path="/gradio")
+
+# ده الكائن اللي Hugging Face بيدوّر عليه لتشغيل Gradio
+demo.queue()

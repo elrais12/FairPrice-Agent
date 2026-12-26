@@ -1,17 +1,17 @@
 ---
 title: FairPrice-Agent
-emoji: 🧾
+emoji: 💰
 colorFrom: blue
 colorTo: green
 sdk: gradio
+sdk_version: 5.0.0
 app_file: hf_app.py
 pinned: false
 ---
 
-
 # FairPrice-Agent
 
-Multi-agent AI system that analyzes product, box, price-tag, and invoice images, benchmarks prices against live market data, and provides transparent buying advice with store-by-store breakdowns.
+AI-powered invoice price analyzer using FastAPI, Google Gemini API, and Tavily API.
 
 ## Features
 - **Pre-Purchase & Post-Purchase Modes:** Check a single product/box/price tag before paying, or audit a full invoice/receipt after buying.
