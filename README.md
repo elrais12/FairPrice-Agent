@@ -1,10 +1,9 @@
 ---
 title: FairPrice-Agent
-emoji: 💰
+emoji: 🧾
 colorFrom: blue
 colorTo: green
 sdk: gradio
-sdk_version: 5.0.0
 app_file: hf_app.py
 pinned: false
 ---
