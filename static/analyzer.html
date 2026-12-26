@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analyzer | FairPrice</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f0e;
+      color: #f1f5f9;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .fintech-card {
+      background-color: #111715;
+      border: 1px solid #222e29;
+    }
+    .hidden-view { display: none; }
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(16, 185, 129, 0.4); }
+      50% { border-color: rgba(16, 185, 129, 1); }
+    }
+    .step-active {
+      animation: pulseBorder 1.5s infinite;
+      background-color: rgba(16, 185, 129, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Navbar -->
+  <header class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between border-b border-[#1c2622]">
+    <a href="/" class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center">
+        <svg class="w-5 h-5 text-[#0b0f0e]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <span class="text-lg font-bold tracking-tight text-white">Fair<span class="text-emerald-400">Price</span></span>
+    </a>
+
+    <a href="/" class="px-4 py-2 rounded-lg fintech-card text-xs font-medium text-zinc-300 hover:border-emerald-500 hover:text-white transition">
+      ← Back to Home
+    </a>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8">
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div>
+        <p class="font-mono-num text-xs text-emerald-400 mb-1">AUDIT WORKSPACE</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">Price &amp; Invoice Analyzer</h1>
+      </div>
+      <p class="text-zinc-500 text-xs font-mono-num">PNG • JPG • JPEG</p>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="inline-flex p-1 rounded-xl fintech-card mb-6">
+      <button id="tab-product" onclick="switchMode('product')" class="px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-[#0b0f0e] transition">
+        Product / Box (Before Buying)
+      </button>
+      <button id="tab-invoice" onclick="switchMode('invoice')" class="px-5 py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition">
+        Invoice / Receipt (After Buying)
+      </button>
+    </div>
+
+    <!-- Upload + Preview -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div class="lg:col-span-2 fintech-card rounded-xl p-6">
+        <label id="drop-zone" for="file-input" class="flex flex-col items-center justify-center border border-dashed border-[#2d3d36] hover:border-emerald-500 rounded-lg p-10 cursor-pointer transition bg-[#0b0f0e]">
+          <input id="file-input" type="file" accept="image/png, image/jpeg, image/jpg" class="hidden" />
+          <div class="w-12 h-12 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </div>
+          <p class="text-white font-semibold text-sm mb-1">Click to upload or drag &amp; drop</p>
+          <p id="upload-hint" class="text-zinc-500 text-xs">Product, box, or price tag photo to check before you pay</p>
+          <p id="file-name" class="text-emerald-400 font-mono-num text-xs mt-3"></p>
+        </label>
+
+        <!-- Optional Price, Currency & Extra Details (Product Mode Only) -->
+        <div id="product-options" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="user-price" class="block text-xs font-mono-num text-zinc-400 mb-1">Offered Price (Optional)</label>
+            <input id="user-price" type="number" step="0.01" min="0" placeholder="Leave empty if price tag is in photo" class="w-full px-3.5 py-2.5 rounded-lg bg-[#0b0f0e] border border-[#222e29] focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-zinc-600" />
+          </div>
+          <div>
+            <label for="user-currency" class="block text-xs font-mono-num text-zinc-400 mb-1">Currency</label>
+            <select id="user-currency" class="w-full px-3.5 py-2.5 rounded-lg bg-[#0b0f0e] border border-[#222e29] focus:border-emerald-500 focus:outline-none text-sm text-white">
+              <option value="EGP">EGP</option>
+              <option value="SAR">SAR</option>
+              <option value="AED">AED</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="extra-details" class="block text-xs font-mono-num text-zinc-400 mb-1">Extra Details (Optional)</label>
+            <input id="extra-details" type="text" placeholder="e.g., 256GB, 1.5 HP, Inverter, Blue, Battery health 95%..." class="w-full px-3.5 py-2.5 rounded-lg bg-[#0b0f0e] border border-[#222e29] focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-zinc-600" />
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row items-center gap-3">
+          <button id="analyze-btn" onclick="analyzeInvoice()" disabled class="w-full sm:w-auto px-7 py-2.5 rounded-lg bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-emerald-400 text-[#0b0f0e] font-bold text-sm transition">
+            Run Price Audit
+          </button>
+          <button onclick="resetDashboard()" class="w-full sm:w-auto px-5 py-2.5 rounded-lg fintech-card text-zinc-300 hover:border-zinc-500 text-sm font-medium transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="fintech-card rounded-xl p-5 flex flex-col">
+        <h3 class="text-xs font-mono-num uppercase text-zinc-400 mb-3">Preview</h3>
+        <div id="preview-container" class="flex-1 rounded-lg bg-[#0b0f0e] border border-[#1c2622] flex items-center justify-center overflow-hidden min-h-[200px]">
+          <span class="text-zinc-600 text-xs font-mono-num">NO IMAGE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline Tracker -->
+    <div id="pipeline-tracker" class="hidden-view fintech-card rounded-xl p-5 mb-8">
+      <h3 class="text-xs font-mono-num text-zinc-400 mb-4 uppercase">Pipeline Execution</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div id="step-1" class="rounded-lg border border-[#222e29] p-4 flex items-center gap-3 transition">
+          <span class="w-7 h-7 rounded-md bg-[#1c2622] text-zinc-400 flex items-center justify-center font-mono-num text-xs font-bold">1</span>
+          <div>
+            <p id="step-1-title" class="text-sm font-semibold text-white">Reading Product</p>
+            <p class="text-xs text-zinc-500">Extracting item &amp; price...</p>
+          </div>
+        </div>
+        <div id="step-2" class="rounded-lg border border-[#222e29] p-4 flex items-center gap-3 transition">
+          <span class="w-7 h-7 rounded-md bg-[#1c2622] text-zinc-400 flex items-center justify-center font-mono-num text-xs font-bold">2</span>
+          <div>
+            <p class="text-sm font-semibold text-white">Checking Market</p>
+            <p class="text-xs text-zinc-500">Comparing live prices...</p>
+          </div>
+        </div>
+        <div id="step-3" class="rounded-lg border border-[#222e29] p-4 flex items-center gap-3 transition">
+          <span class="w-7 h-7 rounded-md bg-[#1c2622] text-zinc-400 flex items-center justify-center font-mono-num text-xs font-bold">3</span>
+          <div>
+            <p class="text-sm font-semibold text-white">Final Report</p>
+            <p class="text-xs text-zinc-500">Calculating savings...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error Box -->
+    <div id="error-box" class="hidden-view rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-300 text-sm font-mono-num mb-8"></div>
+
+    <!-- Results -->
+    <section id="results-section" class="hidden-view space-y-6">
+      <div class="fintech-card rounded-xl p-6 border-l-4 border-l-emerald-500">
+        <p class="text-xs font-mono-num uppercase text-zinc-400 mb-1">Overall Verdict</p>
+        <h3 id="overall-verdict" class="text-2xl font-extrabold text-emerald-400">GREAT DEAL</h3>
+        <p id="overall-summary" class="text-zinc-300 text-sm mt-2 max-w-3xl leading-relaxed"></p>
+      </div>
+
+      <!-- What the AI read from the image -->
+      <div id="detected-box" class="hidden-view fintech-card rounded-xl p-4 flex flex-wrap items-center gap-3 text-sm">
+        <span class="text-xs font-mono-num uppercase text-zinc-400">Detected from image:</span>
+        <span id="detected-items" class="text-white font-medium flex flex-wrap gap-2"></span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="fintech-card rounded-xl p-5">
+          <p class="text-xs font-mono-num uppercase text-zinc-500 mb-2">Total Invoice Cost</p>
+          <p id="total-invoice" class="text-3xl font-mono-num font-bold text-white">0.00</p>
+        </div>
+        <div class="fintech-card rounded-xl p-5">
+          <p class="text-xs font-mono-num uppercase text-zinc-500 mb-2">Total Market Average</p>
+          <p id="total-market" class="text-3xl font-mono-num font-bold text-amber-400">0.00</p>
+        </div>
+        <div class="fintech-card rounded-xl p-5">
+          <p class="text-xs font-mono-num uppercase text-zinc-500 mb-2">Total Savings / Loss</p>
+          <p id="total-savings" class="text-3xl font-mono-num font-bold text-emerald-400">0.00</p>
+        </div>
+      </div>
+
+      <div class="fintech-card rounded-xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#1c2622]">
+          <h3 class="text-sm font-mono-num uppercase text-zinc-300">Line-by-Line Audit</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-xs font-mono-num uppercase text-zinc-500 bg-[#0b0f0e]">
+                <th class="px-6 py-3.5">Item</th>
+                <th class="px-6 py-3.5">Invoice</th>
+                <th class="px-6 py-3.5">Market Avg</th>
+                <th class="px-6 py-3.5">Diff (%)</th>
+                <th class="px-6 py-3.5">Verdict</th>
+                <th class="px-6 py-3.5">Cheaper Place</th>
+                <th class="px-6 py-3.5">Advice</th>
+              </tr>
+            </thead>
+            <tbody id="items-table-body" class="divide-y divide-[#1c2622] text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Store-by-Store Price Breakdown -->
+      <div id="sources-box" class="hidden-view fintech-card rounded-xl p-6">
+        <h3 class="text-xs font-mono-num uppercase text-zinc-400 mb-4">Market Price Breakdown</h3>
+        <div id="sources-list" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full max-w-6xl mx-auto px-6 py-5 border-t border-[#1c2622] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+    <span>FairPrice — Simple, accurate price checking before and after you pay.</span>
+    <a href="https://www.linkedin.com/in/abdelrahman-elrais" target="_blank" rel="noopener noreferrer" class="text-zinc-400 hover:text-emerald-400 font-medium transition">
+      LinkedIn
+    </a>
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('file-input');
+    const fileNameEl = document.getElementById('file-name');
+    const previewContainer = document.getElementById('preview-container');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const dropZone = document.getElementById('drop-zone');
+
+    let selectedFile = null;
+    let stepTimer = null;
+    let currentMode = 'product'; // 'product' or 'invoice'
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const tabProduct = document.getElementById('tab-product');
+      const tabInvoice = document.getElementById('tab-invoice');
+      const productOptions = document.getElementById('product-options');
+      const uploadHint = document.getElementById('upload-hint');
+      const step1Title = document.getElementById('step-1-title');
+
+      if (mode === 'product') {
+        tabProduct.className = 'px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-[#0b0f0e] transition';
+        tabInvoice.className = 'px-5 py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition';
+        productOptions.classList.remove('hidden-view');
+        uploadHint.textContent = 'Product, box, or price tag photo to check before you pay';
+        step1Title.textContent = 'Reading Product';
+      } else {
+        tabInvoice.className = 'px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-[#0b0f0e] transition';
+        tabProduct.className = 'px-5 py-2 rounded-lg text-sm font-semibold text-zinc-400 hover:text-white transition';
+        productOptions.classList.add('hidden-view');
+        uploadHint.textContent = 'Invoice image for automated price benchmarking';
+        step1Title.textContent = 'Reading Invoice';
+      }
+      resetDashboard();
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      analyzeBtn.disabled = false;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewContainer.innerHTML = `<img src="${e.target.result}" alt="Preview" class="w-full h-full object-contain max-h-[240px]" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-emerald-500');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-emerald-500'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-emerald-500');
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    function setStepState(activeStep) {
+      [1, 2, 3].forEach((n) => {
+        const el = document.getElementById(`step-${n}`);
+        el.classList.remove('step-active', 'border-emerald-500/50', 'bg-emerald-500/10');
+        const badge = el.querySelector('span');
+        if (n < activeStep) {
+          el.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
+          badge.className = 'w-7 h-7 rounded-md bg-emerald-500 text-[#0b0f0e] flex items-center justify-center font-mono-num text-xs font-bold';
+          badge.textContent = '✓';
+        } else if (n === activeStep) {
+          el.classList.add('step-active');
+          badge.className = 'w-7 h-7 rounded-md bg-emerald-400 text-[#0b0f0e] flex items-center justify-center font-mono-num text-xs font-bold';
+          badge.textContent = n;
+        } else {
+          badge.className = 'w-7 h-7 rounded-md bg-[#1c2622] text-zinc-400 flex items-center justify-center font-mono-num text-xs font-bold';
+          badge.textContent = n;
+        }
+      });
+    }
+
+    function getVerdictBadge(verdict) {
+      const v = (verdict || '').toUpperCase();
+      if (v.includes('GREAT')) return `<span class="px-2.5 py-1 rounded-md text-xs font-mono-num font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${verdict}</span>`;
+      if (v.includes('OVER')) return `<span class="px-2.5 py-1 rounded-md text-xs font-mono-num font-semibold bg-red-500/15 text-red-400 border border-red-500/30">${verdict}</span>`;
+      if (v.includes('FAIR')) return `<span class="px-2.5 py-1 rounded-md text-xs font-mono-num font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">${verdict}</span>`;
+      if (v.includes('PRICE CHECK')) return `<span class="px-2.5 py-1 rounded-md text-xs font-mono-num font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">${verdict}</span>`;
+      return `<span class="px-2.5 py-1 rounded-md text-xs font-mono-num font-semibold bg-zinc-800 text-zinc-400">${verdict}</span>`;
+    }
+
+    async function analyzeInvoice() {
+      if (!selectedFile) return;
+
+      const tracker = document.getElementById('pipeline-tracker');
+      const resultsSection = document.getElementById('results-section');
+      const errorBox = document.getElementById('error-box');
+
+      errorBox.classList.add('hidden-view');
+      resultsSection.classList.add('hidden-view');
+      tracker.classList.remove('hidden-view');
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = 'Auditing...';
+
+      let currentStep = 1;
+      setStepState(1);
+      stepTimer = setInterval(() => {
+        if (currentStep < 3) {
+          currentStep++;
+          setStepState(currentStep);
+        }
+      }, 2800);
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        let endpoint = '/analyze-invoice';
+        if (currentMode === 'product') {
+          endpoint = '/analyze-product';
+          const userPrice = document.getElementById('user-price').value.trim();
+          const userCurrency = document.getElementById('user-currency').value;
+          const extraDetails = document.getElementById('extra-details').value.trim();
+          if (userPrice !== '') {
+            formData.append('user_price', userPrice);
+          }
+          formData.append('currency', userCurrency);
+          if (extraDetails !== '') {
+            formData.append('extra_details', extraDetails);
+          }
+        }
+
+        const response = await fetch(endpoint, { method: 'POST', body: formData });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Failed to analyze image.');
+
+        clearInterval(stepTimer);
+        setStepState(4);
+        renderResults(data);
+      } catch (err) {
+        clearInterval(stepTimer);
+        errorBox.textContent = `Error: ${err.message}`;
+        errorBox.classList.remove('hidden-view');
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Run Price Audit';
+      }
+    }
+
+    function renderResults(data) {
+      const verdictEl = document.getElementById('overall-verdict');
+      verdictEl.textContent = data.overall_verdict;
+      const vUpper = (data.overall_verdict || '').toUpperCase();
+      verdictEl.className = 'text-2xl font-extrabold ' + (
+        vUpper.includes('GREAT') ? 'text-emerald-400' :
+        vUpper.includes('OVER') ? 'text-red-400' :
+        vUpper.includes('PRICE CHECK') ? 'text-sky-400' : 'text-amber-400'
+      );
+
+      document.getElementById('overall-summary').textContent = data.summary;
+      document.getElementById('total-invoice').textContent = Number(data.total_invoice_cost).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('total-market').textContent = Number(data.total_market_avg).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const savingsEl = document.getElementById('total-savings');
+      const savingsVal = Number(data.total_savings_or_loss);
+      savingsEl.textContent = (savingsVal >= 0 ? '+' : '') + savingsVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      savingsEl.className = 'text-3xl font-mono-num font-bold ' + (savingsVal >= 0 ? 'text-emerald-400' : 'text-red-400');
+
+      // Show what the AI detected from the image
+      const detectedItemsEl = document.getElementById('detected-items');
+      const detectedBox = document.getElementById('detected-box');
+      const itemsList = data.items_analysis || [];
+      if (itemsList.length > 0) {
+        detectedItemsEl.innerHTML = itemsList
+          .map((item) => {
+            const priceLabel = Number(item.invoice_price) > 0
+              ? ` (${Number(item.invoice_price).toLocaleString()})`
+              : ' (no price detected)';
+            return `<span class="inline-block px-2.5 py-1 rounded-md bg-[#0b0f0e] border border-[#222e29] text-emerald-400 font-mono-num text-xs">${item.item_name}${priceLabel}</span>`;
+          })
+          .join('');
+        detectedBox.classList.remove('hidden-view');
+      } else {
+        detectedBox.classList.add('hidden-view');
+      }
+
+      const tbody = document.getElementById('items-table-body');
+      tbody.innerHTML = '';
+
+      itemsList.forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-[#151d1a] transition';
+        const diffColor = item.percentage_diff < 0 ? 'text-emerald-400' : (item.percentage_diff > 10 ? 'text-red-400' : 'text-amber-400');
+        const placeText = item.best_place_name ? item.best_place_name : '—';
+        tr.innerHTML = `
+          <td class="px-6 py-4 font-medium text-white">${item.item_name}</td>
+          <td class="px-6 py-4 font-mono-num text-zinc-200">${Number(item.invoice_price).toLocaleString()}</td>
+          <td class="px-6 py-4 font-mono-num text-amber-400">${Number(item.market_price_avg).toLocaleString()}</td>
+          <td class="px-6 py-4 font-mono-num font-semibold ${diffColor}">${item.percentage_diff > 0 ? '+' : ''}${item.percentage_diff}%</td>
+          <td class="px-6 py-4">${getVerdictBadge(item.verdict)}</td>
+          <td class="px-6 py-4 font-medium text-emerald-400">${placeText}</td>
+          <td class="px-6 py-4 text-zinc-400 max-w-xs">${item.advice}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Store-by-store breakdown
+      const sourcesBox = document.getElementById('sources-box');
+      const sourcesList = document.getElementById('sources-list');
+      const itemsWithSources = itemsList.filter((i) => i.store_prices && i.store_prices.length > 0);
+
+      if (itemsWithSources.length > 0) {
+        sourcesList.innerHTML = itemsWithSources.map((item) => {
+          const rows = item.store_prices.map((s) => `
+            <li class="flex items-center justify-between text-sm py-1.5 border-b border-[#1c2622] last:border-0">
+              <span class="text-zinc-200 font-medium">${s.store_name}</span>
+              <span class="flex items-center gap-3">
+                <span class="font-mono-num text-emerald-400 font-semibold">${Number(s.price).toLocaleString()}</span>
+                ${s.url ? `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-sky-400 hover:underline">Link ↗</a>` : ''}
+              </span>
+            </li>
+          `).join('');
+          return `
+            <div class="rounded-lg bg-[#0b0f0e] border border-[#222e29] p-4">
+              <p class="text-xs font-mono-num text-zinc-400 mb-2">${item.item_name} — Avg: <span class="text-amber-400">${Number(item.market_price_avg).toLocaleString()}</span></p>
+              <ul>${rows}</ul>
+            </div>
+          `;
+        }).join('');
+        sourcesBox.classList.remove('hidden-view');
+      } else {
+        sourcesBox.classList.add('hidden-view');
+      }
+
+      document.getElementById('results-section').classList.remove('hidden-view');
+    }
+
+    function resetDashboard() {
+      selectedFile = null;
+      fileInput.value = '';
+      fileNameEl.textContent = '';
+      document.getElementById('user-price').value = '';
+      document.getElementById('extra-details').value = '';
+      analyzeBtn.disabled = true;
+      previewContainer.innerHTML = '<span class="text-zinc-600 text-xs font-mono-num">NO IMAGE</span>';
+      document.getElementById('pipeline-tracker').classList.add('hidden-view');
+      document.getElementById('results-section').classList.add('hidden-view');
+      document.getElementById('detected-box').classList.add('hidden-view');
+      document.getElementById('sources-box').classList.add('hidden-view');
+      document.getElementById('error-box').classList.add('hidden-view');
+    }
+  </script>
+</body>
+</html>
